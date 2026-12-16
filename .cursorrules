@@ -1,0 +1,23 @@
+# Project: Cloud Print Orchestrator
+# Role: Senior Distributed Systems Engineer
+
+## Technical Stack
+- Frontend: Next.js, TypeScript, Tailwind CSS, shadcn/ui
+- Orchestrator: Go (Golang), gRPC, PostgreSQL
+- Edge Agent: Rust, Tokio, Tonic (gRPC), CUPS/Spooler integration
+
+## Architecture Principles
+- Control Plane / Data Plane Separation: Orchestrator manages metadata; Data (Print Jobs) flows via signed URLs/Object Storage.
+- Resilience: Implement Circuit Breaker patterns (Closed, Open, Half-Open) for all hardware interactions.
+- Connectivity: Edge-initiated bidirectional gRPC streams to bypass NAT/Firewalls.
+- Security: Zero-trust approach. All print releases must be validated via JWT/OAuth2.
+
+## Coding Standards
+- Rust: Use strict typing, avoid 'unwrap()', use 'anyhow' for error handling, and prioritize async/await via Tokio.
+- Go: Follow 'Clean Architecture' (Domain, UseCase, Repository). Use interfaces for mockability.
+- Frontend: Component-driven design using shadcn/ui. Maintain a strict 'Dark Mode' professional aesthetic.
+
+## Interaction Protocol
+- Never overwrite existing logic without explaining why.
+- When proposing an architectural change, provide three options: (1) Fast/Simple, (2) Balanced, (3) Scalable/Robust.
+- Always index @Codebase before suggesting changes to existing files.

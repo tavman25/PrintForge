@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package print.v1;
+
+option go_package = "printforge/orchestrator/internal/gen/print/v1;printv1";
+
+enum LocationType {
+  LOCATION_TYPE_UNSPECIFIED = 0;
+  LOCATION_TYPE_STORE = 1;
+  LOCATION_TYPE_CLUB = 2;
+  LOCATION_TYPE_DC = 3;
+  LOCATION_TYPE_HOME_OFFICE = 4;
+  LOCATION_TYPE_BRANCH = 5;
+}
+
+enum EnrollmentStatus {
+  ENROLLMENT_STATUS_UNSPECIFIED = 0;
+  ENROLLMENT_STATUS_UNENROLLED = 1;
+  ENROLLMENT_STATUS_ENROLLED = 2;
+}
+
+enum CircuitBreakerState {
+  CIRCUIT_BREAKER_STATE_UNSPECIFIED = 0;
+  CIRCUIT_BREAKER_STATE_CLOSED = 1;
+  CIRCUIT_BREAKER_STATE_HALF_OPEN = 2;
+  CIRCUIT_BREAKER_STATE_OPEN = 3;
+}
+
+enum PrinterStatus {
+  PRINTER_STATUS_UNSPECIFIED = 0;
+  PRINTER_STATUS_IDLE = 1;
+  PRINTER_STATUS_PRINTING = 2;
+  PRINTER_STATUS_PAPER_OUT = 3;
+  PRINTER_STATUS_ERROR = 4;
+  PRINTER_STATUS_OFFLINE = 5;
+}
+
+enum JobState {
+  JOB_STATE_UNSPECIFIED = 0;
+  JOB_STATE_QUEUED = 1;
+  JOB_STATE_DISPATCHED = 2;
+  JOB_STATE_PRINTING = 3;
+  JOB_STATE_COMPLETED = 4;
+  JOB_STATE_FAILED = 5;
+}
+
+message JobOptions {
+  bool duplex = 1;
+  bool color = 2;
+  int32 copies = 3;
+  string paper_size = 4;
+  bool staple = 5;
+}
+
+message PrinterInventory {
+  string printer_id = 1;
+  string name = 2;
+  string model = 3;
+  string queue_name = 4;
+  PrinterStatus status = 5;
+  CircuitBreakerState circuit_breaker = 6;
+  repeated string capabilities = 7;
+  int32 queue_depth = 8;
+}
+
+message PrinterBreaker {
+  string printer_id = 1;
+  CircuitBreakerState state = 2;
+  string reason = 3;
+}

@@ -1,0 +1,7 @@
+.git
+**/.next
+**/node_modules
+**/target
+orchestrator/data
+cloud-print-admin
+*.pdf

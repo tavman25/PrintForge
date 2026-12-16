@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package print.v1;
+
+option go_package = "printforge/orchestrator/internal/gen/print/v1;printv1";
+
+import "print/v1/types.proto";
+
+// EdgeAgent is dialed from the store/office node toward the control plane
+// so agents can sit behind NAT without inbound ports.
+service EdgeAgent {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Stream(stream AgentToControl) returns (stream ControlToAgent);
+}
+
+message RegisterRequest {
+  string node_id = 1;
+  string location_id = 2;
+  string bootstrap_token = 3;
+  string agent_version = 4;
+  repeated PrinterInventory printers = 5;
+}
+
+message RegisterResponse {
+  string session_id = 1;
+  string location_id = 2;
+  EnrollmentStatus enrollment = 3;
+}
+
+message Heartbeat {
+  string node_id = 1;
+  repeated PrinterInventory printers = 2;
+}
+
+message WatchJobsRequest {
+  string node_id = 1;
+}
+
+message JobAssignment {
+  string job_id = 1;
+  string printer_id = 2;
+  // Signed HTTPS GET for the PDF. The job payload never travels on gRPC.
+  string signed_payload_url = 3;
+  int64 expires_unix = 4;
+  JobOptions options = 5;
+}
+
+message ReportJobRequest {
+  string job_id = 1;
+  string node_id = 2;
+  JobState state = 3;
+  string error_message = 4;
+}
+
+message ReportBreakersRequest {
+  string node_id = 1;
+  repeated PrinterBreaker breakers = 2;
+}
+
+message Ack {
+  string message = 1;
+}
+
+message AgentToControl {
+  oneof message {
+    Heartbeat heartbeat = 1;
+    ReportJobRequest job_report = 2;
+    ReportBreakersRequest breakers = 3;
+    WatchJobsRequest watch_jobs = 4;
+  }
+}
+
+message ControlToAgent {
+  oneof message {
+    JobAssignment job = 1;
+    Ack ack = 2;
+  }
+}

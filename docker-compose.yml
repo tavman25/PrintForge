@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: printforge
+      POSTGRES_PASSWORD: printforge
+      POSTGRES_DB: printforge
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U printforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  orchestrator:
+    build:
+      context: ./orchestrator
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HTTP_ADDR: ":8080"
+      GRPC_ADDR: ":9090"
+      POSTGRES_DSN: postgres://printforge:printforge@postgres:5432/printforge?sslmode=disable
+      OBJECT_STORE: fs
+      OBJECT_DIR: /data/objects
+      PUBLIC_BASE_URL: http://127.0.0.1:8080
+      AUTH_MODE: dev
+      AUTH_DEV_HMAC: dev-hmac-change-me
+      ENTRA_AUDIENCE: printforge-admin
+      AGENT_BOOTSTRAP_TOKEN: dev-agent-bootstrap
+      SEED_STORES: "6000"
+      SEED_DCS: "600"
+      SEED_FORCE: ${SEED_FORCE:-}
+    ports:
+      - "8080:8080"
+      - "9090:9090"
+    volumes:
+      - object-data:/data/objects
+
+  fleet-sim:
+    build:
+      context: .
+      dockerfile: edge-agent/Dockerfile
+    depends_on:
+      - orchestrator
+    environment:
+      FLEET_MODE: "1"
+      GRPC_ENDPOINT: http://orchestrator:9090
+      ORCHESTRATOR_HTTP: http://orchestrator:8080
+      AGENT_BOOTSTRAP_TOKEN: dev-agent-bootstrap
+      AGENT_VERSION: 0.1.0-fleet
+      HEARTBEAT_SECS: "30"
+      FLEET_CHANNELS: "64"
+      FLEET_CONNECT_CONCURRENCY: "256"
+      FLEET_RAMP_GAP_MS: "5"
+      FLEET_FAULT_RATE: "0.015"
+      SYNTHETIC_PRINT_DELAY_MS: "200"
+
+volumes:
+  object-data:
